@@ -43,8 +43,8 @@ public class MedicalRecordRepositoryCustomImpl extends QuerydslRepositorySupport
         return from(r)
                 // join institution
                 .join(i).on(r.institutionId.eq(i.id))
-                // join physician
-                .join(p).on(r.physicianId.eq(p.id))
+                // left join physician
+                .leftJoin(p).on(r.physicianId.eq(p.id))
                 // select
                 .select(new QMedicalRecordTO(r.id, r.institutionId, i.name, r.physicianId, p.name, r.date, r.record));
     }
