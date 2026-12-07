@@ -29,9 +29,8 @@ import cz.gattserver.grass.core.services.FileSystemService;
 import jakarta.annotation.Nullable;
 import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -46,14 +45,13 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@Slf4j
 @Transactional
 @Service
 public class ArticleServiceImpl implements ArticleService {
 
     private static final String ILLEGAL_PATH_ERR = "Podtečení adresáře příloh";
     private static final String ATTACHMENT_DIR_PREFIX = "attachments-";
-
-    private static final Logger logger = LoggerFactory.getLogger(ArticleServiceImpl.class);
 
     @Resource(name = "articlesViewerPageFactory")
     private PageFactory articlesViewerPageFactory;
@@ -163,7 +161,7 @@ public class ArticleServiceImpl implements ArticleService {
                         try {
                             Files.delete(p);
                         } catch (IOException e) {
-                            logger.error("Chyba při mazání přílohy článku [{}] ({})", article.getAttachmentsDirId(),
+                            log.error("Chyba při mazání přílohy článku [{}] ({})", article.getAttachmentsDirId(),
                                     p.getFileName().toString(), e);
                         }
                     });
@@ -211,14 +209,14 @@ public class ArticleServiceImpl implements ArticleService {
                             try {
                                 Files.delete(p);
                             } catch (IOException e) {
-                                logger.error("Chyba při mazání přílohy článku [{}] ({})", article.getAttachmentsDirId(),
+                                log.error("Chyba při mazání přílohy článku [{}] ({})", article.getAttachmentsDirId(),
                                         p.getFileName().toString(), e);
                             }
                         });
                     }
                 }
             } catch (Exception e) {
-                logger.warn("Nezdařilo se smazat adresář příloh článku [{}]", article.getAttachmentsDirId());
+                log.warn("Nezdařilo se smazat adresář příloh článku [{}]", article.getAttachmentsDirId());
             }
         }
     }

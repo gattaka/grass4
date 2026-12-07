@@ -1,11 +1,9 @@
 package cz.gattserver.grass.core.services.impl;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
+import cz.gattserver.grass.core.model.domain.ContentNode;
 import jakarta.annotation.Resource;
 
 import cz.gattserver.grass.core.interfaces.UserInfoTO;
@@ -109,13 +107,17 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public void addContentToFavourites(long contentNodeId, long userId) {
-		User userEntity = userRepository.findById(userId).orElse(null);
-		userEntity.getFavourites().add(contentNodeRepository.findById(contentNodeId).orElse(null));
-		userRepository.save(userEntity);
+		Optional<User> userEntity = userRepository.findById(userId);
+        Optional<ContentNode> contentNode = contentNodeRepository.findById(contentNodeId);
+        if (userEntity.isEmpty() || contentNode.isEmpty()) throw new IllegalStateException();
+		userEntity.get().getFavourites().add(contentNode.get());
+		userRepository.save(userEntity.get());
 	}
 
 	private void removeContentFromFavourites(User user, Long contentNodeId) {
-		user.getFavourites().remove(contentNodeRepository.findById(contentNodeId).orElse(null));
+        Optional<ContentNode> contentNode = contentNodeRepository.findById(contentNodeId);
+        if (contentNode.isEmpty()) throw new IllegalStateException();
+		user.getFavourites().remove(contentNode.get());
 		userRepository.save(user);
 	}
 

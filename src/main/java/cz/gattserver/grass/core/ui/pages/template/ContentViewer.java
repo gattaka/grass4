@@ -21,19 +21,16 @@ import cz.gattserver.grass.core.modules.register.ModuleRegister;
 import cz.gattserver.grass.core.services.*;
 import cz.gattserver.grass.core.ui.pages.NodePage;
 import cz.gattserver.grass.core.ui.pages.TagPage;
-
 import cz.gattserver.common.vaadin.dialogs.WarnDialog;
 import cz.gattserver.grass.core.exception.GrassPageException;
 import cz.gattserver.grass.core.interfaces.ContentTagTO;
 import cz.gattserver.grass.core.ui.components.Breadcrumb;
 import cz.gattserver.grass.core.ui.dialogs.MoveIntoNodeDialog;
-
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
-
 import cz.gattserver.common.server.URLIdentifierUtils;
 import cz.gattserver.common.vaadin.Strong;
 import cz.gattserver.common.vaadin.Breakline;
@@ -158,41 +155,37 @@ public class ContentViewer extends Div {
         }
 
         // Oblíbené
-        if (coreACLService.canRemoveContentFromFavourites(contentNodeTO, securityService.getCurrentUser())) {
-            removeFromFavouritesButton = componentFactory.createUnmarkFavouriteButton(event -> {
-                // zdařilo se ? Pokud ano, otevři info okno
-                try {
-                    userService.removeContentFromFavourites(contentNodeTO.getContentNodeId(),
-                            securityService.getCurrentUser().getId());
-                    removeFromFavouritesButton.setVisible(false);
-                    addToFavouritesButton.setVisible(true);
-                } catch (Exception e) {
-                    // Pokud ne, otevři warn okno
-                    new WarnDialog("Odebrání z oblíbených se nezdařilo.").open();
-                }
-            });
-            operationsListLayout.add(removeFromFavouritesButton);
-            removeFromFavouritesButton.setVisible(
-                    coreACLService.canRemoveContentFromFavourites(contentNodeTO, securityService.getCurrentUser()));
-        }
+        removeFromFavouritesButton = componentFactory.createUnmarkFavouriteButton(event -> {
+            // zdařilo se ? Pokud ano, otevři info okno
+            try {
+                userService.removeContentFromFavourites(contentNodeTO.getContentNodeId(),
+                        securityService.getCurrentUser().getId());
+                removeFromFavouritesButton.setVisible(false);
+                addToFavouritesButton.setVisible(true);
+            } catch (Exception e) {
+                // Pokud ne, otevři warn okno
+                new WarnDialog("Odebrání z oblíbených se nezdařilo.").open();
+            }
+        });
+        operationsListLayout.add(removeFromFavouritesButton);
+        removeFromFavouritesButton.setVisible(
+                coreACLService.canRemoveContentFromFavourites(contentNodeTO, securityService.getCurrentUser()));
 
-        if (coreACLService.canAddContentToFavourites(contentNodeTO, securityService.getCurrentUser())) {
-            addToFavouritesButton = componentFactory.createMarkFavouriteButton(event -> {
-                // zdařilo se? Pokud ano, otevři info okno
-                try {
-                    userService.addContentToFavourites(contentNodeTO.getContentNodeId(),
-                            securityService.getCurrentUser().getId());
-                    addToFavouritesButton.setVisible(false);
-                    removeFromFavouritesButton.setVisible(true);
-                } catch (Exception e) {
-                    // Pokud ne, otevři warn okno
-                    new WarnDialog("Vložení do oblíbených se nezdařilo.").open();
-                }
-            });
-            operationsListLayout.add(addToFavouritesButton);
-            addToFavouritesButton.setVisible(
-                    coreACLService.canAddContentToFavourites(contentNodeTO, securityService.getCurrentUser()));
-        }
+        addToFavouritesButton = componentFactory.createMarkFavouriteButton(event -> {
+            // zdařilo se? Pokud ano, otevři info okno
+            try {
+                userService.addContentToFavourites(contentNodeTO.getContentNodeId(),
+                        securityService.getCurrentUser().getId());
+                addToFavouritesButton.setVisible(false);
+                removeFromFavouritesButton.setVisible(true);
+            } catch (Exception e) {
+                // Pokud ne, otevři warn okno
+                new WarnDialog("Vložení do oblíbených se nezdařilo.").open();
+            }
+        });
+        operationsListLayout.add(addToFavouritesButton);
+        addToFavouritesButton.setVisible(
+                coreACLService.canAddContentToFavourites(contentNodeTO, securityService.getCurrentUser()));
 
         // Změna kategorie
         if (coreACLService.canModifyContent(contentNodeTO, securityService.getCurrentUser())) {
