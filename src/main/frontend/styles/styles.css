@@ -15,13 +15,15 @@
 /* https://vaadin.com/docs/latest/styling/themes/base */
 
 html {
-    --aura-app-background: #d8cda6;
     --vaadin-radius-m: 5px;
     --vaadin-grid-border-radius: 5px;
     --vaadin-grid-background: #f9f9f9;
     --vaadin-grid-border-color: #ddd;
     --vaadin-button-background: #fdfaf2;
     --vaadin-tabs-border-radius: 5px;
+    --aura-accent-color-light: #000000;
+    --aura-accent-color-dark: #000000;
+    --aura-app-background: #d8cda6;
 }
 
 .tab-text-area {
