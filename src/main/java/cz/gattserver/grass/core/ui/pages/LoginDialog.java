@@ -73,7 +73,7 @@ public class LoginDialog extends WebDialog {
             }
         });
         loginBtn.addClickShortcut(Key.ENTER);
-        loginBtn.addThemeVariants(ButtonVariant.AURA_PRIMARY);
+        loginBtn.addThemeVariants(ButtonVariant.PRIMARY);
 
         Button stornoBtn = new Button("Storno", evt -> close());
 

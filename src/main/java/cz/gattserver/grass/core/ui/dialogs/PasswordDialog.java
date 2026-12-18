@@ -2,6 +2,7 @@ package cz.gattserver.grass.core.ui.dialogs;
 
 import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -27,8 +28,13 @@ public class PasswordDialog extends WebDialog {
         setWidth(300, Unit.PIXELS);
 
         PasswordField currentPasswordField = new PasswordField("Aktuální heslo");
+        currentPasswordField.setWidthFull();
+
         PasswordField newPasswordField = new PasswordField("Nové heslo");
+        newPasswordField.setWidthFull();
+
         PasswordField confirmPasswordField = new PasswordField("Nové heslo (kontrola)");
+        confirmPasswordField.setWidthFull();
 
         VerticalLayout verticalLayout =
                 new VerticalLayout(currentPasswordField, newPasswordField, confirmPasswordField);
@@ -37,13 +43,7 @@ public class PasswordDialog extends WebDialog {
 
         SecurityService securityService = SpringContextHelper.getBean(SecurityService.class);
 
-        HorizontalLayout btnLayout = new HorizontalLayout();
-        btnLayout.setSizeFull();
-        btnLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-
-        getFooter().add(btnLayout);
-
-        btnLayout.add(new Button("Upravit oprávnění", event -> {
+        Button saveButton = new Button("Uložit", event -> {
             if (StringUtils.isBlank(currentPasswordField.getValue()) ||
                     StringUtils.isBlank(newPasswordField.getValue()) ||
                     StringUtils.isBlank(confirmPasswordField.getValue())) {
@@ -63,8 +63,11 @@ public class PasswordDialog extends WebDialog {
 
             onSave.accept(newPasswordField.getValue());
             close();
-        }));
+        });
+        saveButton.addThemeVariants(ButtonVariant.PRIMARY);
 
-        btnLayout.add(new Button("Storno", event -> close()));
+        Button stornoButton = new Button("Storno", event -> close());
+
+        getFooter().add(new HorizontalLayout(saveButton, stornoButton));
     }
 }
