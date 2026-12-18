@@ -1,6 +1,7 @@
 package cz.gattserver.grass;
 
 import com.vaadin.flow.component.dependency.CssImport;
+import com.vaadin.flow.component.dependency.NpmPackage;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.page.AppShellConfigurator;
 import com.vaadin.flow.component.page.ColorScheme;
@@ -15,6 +16,7 @@ import com.vaadin.flow.theme.lumo.Lumo;
 @StyleSheet(Aura.STYLESHEET)
 @CssImport("./styles/styles.css")
 //@StyleSheet("frontend://styles/styles.css") // tohle nefunguje
+@NpmPackage(value = "tslib", version = "2.8.1")
 public class GrassAppShellConfigurator implements AppShellConfigurator {
 
 	@Override
