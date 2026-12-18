@@ -18,6 +18,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <tomcat.version>11.0.30</tomcat.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <vaadin.version>25.4.0</vaadin.version>
@@ -38,8 +39,8 @@
         <imgscalr.lib.version>4.2</imgscalr.lib.version>
         <batik.version>1.20</batik.version>
         <qrgen.version>3.0.1</qrgen.version>
-        <jimfs.version>1.3.0</jimfs.version>
-        <wiremock.version>3.13.2</wiremock.version>
+        <jimfs.version>1.3.2</jimfs.version>
+        <wiremock.version>3.13.3</wiremock.version>
         <mockserver.netty.version>5.15.0</mockserver.netty.version>
         <jetty.wiremock.version>12.0.37</jetty.wiremock.version>
         <gattserver.inconsolata.version>1.0.0</gattserver.inconsolata.version>
