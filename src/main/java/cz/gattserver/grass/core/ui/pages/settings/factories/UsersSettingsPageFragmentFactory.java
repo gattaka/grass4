@@ -3,6 +3,7 @@ package cz.gattserver.grass.core.ui.pages.settings.factories;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.vaadin.copilot.shaded.checkerframework.checker.units.qual.A;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import cz.gattserver.common.ui.ComponentFactory;
@@ -10,11 +11,13 @@ import cz.gattserver.common.vaadin.dialogs.WebDialog;
 import cz.gattserver.grass.core.interfaces.UserInfoTO;
 import cz.gattserver.grass.core.modules.register.ModuleRegister;
 import cz.gattserver.grass.core.security.Role;
+import cz.gattserver.grass.core.services.SecurityService;
 import cz.gattserver.grass.core.services.UserService;
+import cz.gattserver.grass.core.ui.dialogs.PasswordDialog;
+import cz.gattserver.grass.core.ui.dialogs.PermDialog;
 import cz.gattserver.grass.core.ui.pages.settings.AbstractPageFragmentFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
-
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.grid.Grid;
@@ -23,7 +26,6 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.data.renderer.LocalDateTimeRenderer;
-
 import cz.gattserver.grass.core.ui.util.UIUtils;
 
 public class UsersSettingsPageFragmentFactory extends AbstractPageFragmentFactory {
@@ -31,9 +33,8 @@ public class UsersSettingsPageFragmentFactory extends AbstractPageFragmentFactor
     @Autowired
     private UserService userService;
 
-    @Lazy
     @Autowired
-    protected ModuleRegister moduleRegister;
+    private SecurityService securityService;
 
     private Grid<UserInfoTO> grid;
 
@@ -80,41 +81,14 @@ public class UsersSettingsPageFragmentFactory extends AbstractPageFragmentFactor
                     grid.getDataProvider().refreshItem(user);
                 }), grid, selectedUsers -> !selectedUsers.isEmpty() && selectedUsers.iterator().next().isConfirmed()));
 
-        buttonLayout.add(componentFactory.createGridSetButton("Upravit oprávnění", VaadinIcon.PENCIL.create(), u -> {
-            WebDialog w = new WebDialog("Uživatelské role");
+        buttonLayout.add(componentFactory.createGridSingleButton("Změnit heslo", VaadinIcon.PENCIL.create(),
+                u -> new PasswordDialog(u, newPass -> securityService.changePassword(u.getId(), newPass)).open(),
+                grid));
 
-            UserInfoTO user = users.iterator().next();
-            w.setWidth("300px");
-
-            for (final Role role : moduleRegister.getRoles()) {
-                final Checkbox checkbox = new Checkbox(role.getRoleName());
-                checkbox.setValue(user.getRoles().contains(role));
-                checkbox.addValueChangeListener(event -> {
-                    if (checkbox.getValue()) {
-                        user.getRoles().add(role);
-                    } else {
-                        user.getRoles().remove(role);
-                    }
-                });
-                w.addComponent(checkbox);
-            }
-
-            HorizontalLayout btnLayout = new HorizontalLayout();
-            btnLayout.setSizeFull();
-            btnLayout.setPadding(true);
-            btnLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-
-            w.getFooter().add(btnLayout);
-
-            btnLayout.add(new Button("Upravit oprávnění", event -> {
-                userService.changeUserRoles(user.getId(), user.getRoles());
-                grid.getDataProvider().refreshItem(user);
-                w.close();
-            }));
-
-            btnLayout.add(new Button("Storno", event -> w.close()));
-
-            w.open();
-        }, grid, set -> set.size() == 1));
+        buttonLayout.add(componentFactory.createGridSingleButton("Upravit oprávnění", VaadinIcon.PENCIL.create(),
+                u -> new PermDialog(u, roles -> {
+                    userService.changeUserRoles(u.getId(), roles);
+                    grid.getDataProvider().refreshItem(u);
+                }).open(), grid));
     }
 }

@@ -22,4 +22,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	@Query("update USER_ACCOUNTS u set u.confirmed = ?2 where u.id = ?1")
 	void updateConfirmed(long userId, boolean b);
 
+    User findByIdAndPassword(Long id, String encoded);
+
+    @Modifying
+    @Query("update USER_ACCOUNTS u set u.password = ?2 where u.id = ?1")
+    void changePassword(Long userId, String newPassword);
 }

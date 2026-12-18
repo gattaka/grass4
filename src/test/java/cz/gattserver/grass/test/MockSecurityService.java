@@ -87,4 +87,13 @@ public class MockSecurityService implements SecurityService {
     @Override
     public void logout(HttpServletRequest request, HttpServletResponse response) {
     }
+
+    @Override
+    public boolean checkPassword(Long id, String value) {
+        return false;
+    }
+
+    @Override
+    public void changePassword(Long id, String newPass) {
+    }
 }

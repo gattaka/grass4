@@ -17,4 +17,7 @@ public interface SecurityService {
 
     void logout(HttpServletRequest request, HttpServletResponse response);
 
+    boolean checkPassword(Long id, String value);
+
+    void changePassword(Long id, String newPass);
 }

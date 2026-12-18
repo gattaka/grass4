@@ -10,9 +10,9 @@ import java.util.Base64;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
 import cz.gattserver.grass.core.interfaces.UserInfoTO;
 import cz.gattserver.grass.core.services.SecurityService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -30,7 +30,6 @@ import org.springframework.security.web.authentication.rememberme.TokenBasedReme
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import cz.gattserver.grass.core.model.domain.User;
 import cz.gattserver.grass.core.model.repositories.UserRepository;
 
@@ -42,17 +41,20 @@ public class SecurityServiceImpl implements SecurityService {
     private final AuthenticationManager authenticationManager;
     private final RememberMeServices rememberMeServices;
     private final SecurityContextRepository securityContextRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Value("${explicit.access.salt}")
     private String explicitAccessSalt;
 
     public SecurityServiceImpl(UserRepository userRepository, AuthenticationManager authenticationManager,
                                RememberMeServices rememberMeServices,
-                               SecurityContextRepository securityContextRepository) {
+                               SecurityContextRepository securityContextRepository,
+                               @Qualifier("grassPasswordEncoder") PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.authenticationManager = authenticationManager;
         this.rememberMeServices = rememberMeServices;
         this.securityContextRepository = securityContextRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -78,6 +80,18 @@ public class SecurityServiceImpl implements SecurityService {
         } catch (ServletException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public boolean checkPassword(Long id, String password) {
+        User user = userRepository.findById(id).orElseThrow();
+        return passwordEncoder.matches(password, user.getPassword());
+    }
+
+    @Override
+    public void changePassword(Long id, String newPass) {
+        String encoded = passwordEncoder.encode(newPass);
+        userRepository.changePassword(id, encoded);
     }
 
     @Override
